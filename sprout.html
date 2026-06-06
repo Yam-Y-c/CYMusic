@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>채여울</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Nanum+Myeongjo:wght@400;700;800&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --sky:#bfe3f7;--sky-mid:#7fc2e8;--sky-deep:#4a9fd4;
+    --navy:#16335c;--navy-soft:#2d4a73;--white:#fff;--paper:#f3f9fd;
+    --ink:#16335c;--ink-dim:#5a7596;--ink-faint:#9bb2cc;
+    --line:rgba(22,51,92,0.12);--coral:#ff8a6b;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{background:var(--paper);color:var(--ink);font-family:'Gowun Batang',serif;line-height:1.9;overflow-x:hidden;position:relative;min-height:100vh}
+  body::before{content:"";position:fixed;inset:0;z-index:-2;
+    background:
+      radial-gradient(circle at 80% 0%, rgba(191,227,247,0.6), transparent 50%),
+      radial-gradient(circle at 0% 100%, rgba(127,194,232,0.25), transparent 45%),
+      linear-gradient(180deg,#fff 0%, #f3f9fd 40%, #e8f3fb 100%);}
+  nav{position:sticky;top:0;z-index:50;backdrop-filter:blur(12px);background:rgba(243,249,253,0.78);border-bottom:1px solid var(--line)}
+  .nav-inner{max-width:920px;margin:0 auto;padding:0 28px;display:flex;align-items:center;justify-content:space-between;height:68px}
+  .brand{font-family:'Nanum Myeongjo',serif;font-weight:800;font-size:1.35rem;letter-spacing:.04em;color:var(--navy);cursor:pointer}
+  .brand .en{font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:500;font-size:.9rem;color:var(--sky-deep);margin-left:.5em;letter-spacing:.12em}
+  .tabs{display:flex;gap:6px}
+  .tab{background:none;border:none;cursor:pointer;font-family:'Cormorant Garamond',serif;font-size:1.05rem;letter-spacing:.15em;color:var(--ink-faint);padding:.5em 1.3em;border-radius:40px;transition:all .35s}
+  .tab:hover{color:var(--sky-deep)}
+  .tab.active{color:var(--white);background:var(--navy)}
+  .wrap{max-width:920px;margin:0 auto;padding:0 28px}
+  .page{display:none;animation:fade .6s ease}
+  .page.show{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+  .page-head{padding:64px 0 30px}
+  .page-head .label{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1.15rem;letter-spacing:.25em;color:var(--sky-deep)}
+  .page-head h1{font-family:'Nanum Myeongjo',serif;font-weight:800;font-size:clamp(2.6rem,7vw,4rem);color:var(--navy);line-height:1;margin-top:.15em;letter-spacing:-.01em}
+  .page-head .sub{color:var(--ink-dim);margin-top:1.2em;max-width:46ch;font-size:1.02rem}
+  .page-head .sub b{color:var(--navy)}
+  .track{border-top:1px solid var(--line);padding:48px 0;display:grid;grid-template-columns:190px 1fr;gap:38px;align-items:start}
+  .track:last-child{border-bottom:1px solid var(--line)}
+  .cover-wrap{position:relative}
+  .cover{width:190px;height:190px;object-fit:cover;border-radius:6px;box-shadow:0 14px 36px rgba(22,51,92,.18),0 0 0 1px rgba(22,51,92,.05);display:block;transition:transform .5s cubic-bezier(.2,.7,.2,1),box-shadow .5s}
+  .cover-wrap:hover .cover{transform:translateY(-5px);box-shadow:0 22px 48px rgba(22,51,92,.26)}
+  .track-no{font-family:'Cormorant Garamond',serif;font-size:.95rem;letter-spacing:.25em;color:var(--sky-deep);margin-bottom:.5em}
+  .track-title{font-family:'Nanum Myeongjo',serif;font-weight:800;font-size:2rem;line-height:1.1;color:var(--navy)}
+  .track-title .ko{display:block;font-family:'Gowun Batang',serif;font-weight:400;font-size:.92rem;color:var(--ink-faint);letter-spacing:.04em;margin-top:.7em}
+  audio{width:100%;margin:1.3em 0 1em;height:40px}
+  .lyric-toggle{background:none;border:1px solid var(--line);color:var(--sky-deep);font-family:'Cormorant Garamond',serif;font-style:italic;font-size:.98rem;letter-spacing:.06em;padding:.45em 1.3em;border-radius:40px;cursor:pointer;transition:all .35s}
+  .lyric-toggle:hover{background:var(--navy);border-color:var(--navy);color:var(--white)}
+  .lyric-toggle .arrow{display:inline-block;transition:transform .35s;margin-left:.4em}
+  .lyric-toggle.open .arrow{transform:rotate(180deg)}
+  .btn-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .dl-btn{
+    display:inline-flex;align-items:center;gap:.5em;
+    background:var(--navy);border:1px solid var(--navy);color:var(--white);
+    font-family:'Cormorant Garamond',serif;font-style:italic;
+    font-size:.98rem;letter-spacing:.06em;
+    padding:.45em 1.3em;border-radius:40px;cursor:pointer;text-decoration:none;
+    transition:all .35s;
+  }
+  .dl-btn:hover{background:var(--sky-deep);border-color:var(--sky-deep)}
+  .lyrics{max-height:0;overflow:hidden;transition:max-height .6s cubic-bezier(.3,.8,.3,1)}
+  .lyrics-inner{padding:1.6em 0 .2em;color:var(--ink-dim);font-size:.97rem;line-height:2.05;white-space:pre-line;border-top:1px dashed var(--line);margin-top:1.5em}
+  .lyrics-inner .en{color:var(--sky-deep)}
+  .story p{color:var(--ink-dim);font-size:1.05rem;margin-bottom:1.5em;max-width:64ch}
+  .story p b{color:var(--navy);font-weight:700}
+  .story .accent{color:var(--coral)}
+  footer{padding:70px 0 90px;text-align:center;border-top:1px solid var(--line);margin-top:30px}
+  footer .demo{font-family:'Cormorant Garamond',serif;font-style:italic;color:var(--ink-faint);letter-spacing:.15em}
+  .reveal{opacity:0;transform:translateY(26px);transition:opacity .8s ease,transform .8s ease}
+  .reveal.in{opacity:1;transform:translateY(0)}
+  @media(max-width:640px){.track{grid-template-columns:1fr;gap:20px}.cover,.cover-wrap{width:100%;max-width:240px}.cover{height:auto;aspect-ratio:1}.nav-inner{padding:0 18px}.tab{padding:.5em 1em;font-size:.95rem}}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <div class="brand" onclick="go('music')">채여울<span class="en">Chae Yeoul</span></div>
+    <div class="tabs">
+      <button class="tab active" id="t-music" onclick="go('music')">MUSIC</button>
+      <button class="tab" id="t-story" onclick="go('story')">BACKSTORY</button>
+    </div>
+  </div>
+</nav>
+
+<div class="page show" id="p-music">
+  <div class="wrap">
+    <div class="page-head">
+      <div class="label">DISCOGRAPHY</div>
+      <h1>Music</h1>
+    </div>
+
+    <div class="track reveal">
+      <div class="cover-wrap"><img class="cover" src="https://yam-y-c.github.io/CYMusic/LightMeupcover.png" alt="Light Me Up"></div>
+      <div>
+        <div class="track-no">TRACK 01</div>
+        <h2 class="track-title">Light Me Up<span class="ko">빛났던 시절 — 청춘의 한가운데서</span></h2>
+        <audio controls preload="none" src="https://yam-y-c.github.io/CYMusic/LightMeUp.mp3"></audio>
+        <div class="btn-row">
+        <button class="lyric-toggle" onclick="toggleLyric(this)">가사 보기 <span class="arrow">▾</span></button>
+        <a class="dl-btn" href="https://yam-y-c.github.io/CYMusic/LightMeUp.mp3" download>Download ↓</a>
+        </div>
+        <div class="lyrics"><div class="lyrics-inner"><span class="en">(Light me up, set this whole world on fire)
+
+Somewhere between the night and the dawn,</span>
+그곳에 내가 서있어
+<span class="en">When the road ahead fades into the dark</span>
+나아가 앞이 보이지 않더라도, 괜찮아
+달려가 지금 <span class="en">Make this moment</span> 그 모든 게 나야
+
+흔들려도 망설이지 마
+어차피 난 여기까지 왔는걸
+<span class="en">Ride or Die</span> 선택지는 두 개야
+후회는 나중에! 지금은 달려
+<span class="en">Shot! Grab this moment</span>
+
+삶이라는 게 이렇게 빛나는 거라면
+숨이 차도 괜찮아
+<span class="en">Face it all, no time to second guess</span>
+이 순간이 전부야
+<span class="en">Light me up, set this whole world on fire</span>
+두 팔 벌려 안아줄게 이 모든 순간을
+
+<span class="en">When even my own voice turns into a lie,</span>
+거울 속 낯선 얼굴 나를 노려봐
+삼켜버린 말들이 목에 걸려도
+괜찮아
+
+이게 끝일까 무너져도 시선은 앞에
+어차피 난 여기 서 있어
+숨을 고르고 다시 달려
+<span class="en">Ride or Die, Shot! This is my moment</span>
+
+삶이라는 게 이렇게 빛나는 거라면
+숨이 차도 괜찮아
+<span class="en">Face it all, no time to second guess</span>
+이 순간이 전부야
+<span class="en">Light me up, set this whole world on fire</span>
+두 팔 벌려 안아줄게 이 모든 순간을
+
+무너지는 소리마저
+이젠 내 노래가 돼
+<span class="en">All of it made me who I am</span>
+바닥을 딛고 일어서
+그 모든 건 나였단 걸
+
+삶이라는 게 이렇게 아픈 거라도
+끝까지 가볼 거야
+<span class="en">Face it all, no time to second guess</span>
+이 순간이 전부니까
+<span class="en">Light me up, set this whole world on fire</span></div></div>
+      </div>
+    </div>
+
+    <div class="track reveal">
+      <div class="cover-wrap"><img class="cover" src="https://yam-y-c.github.io/CYMusic/RoundHazecover.png" alt="Round Haze"></div>
+      <div>
+        <div class="track-no">TRACK 02</div>
+        <h2 class="track-title">Round Haze<span class="ko">멈춰버린 자리 — 끝나지 않는 쳇바퀴</span></h2>
+        <audio controls preload="none" src="https://yam-y-c.github.io/CYMusic/RoundHaze.mp3"></audio>
+        <div class="btn-row">
+        <button class="lyric-toggle" onclick="toggleLyric(this)">가사 보기 <span class="arrow">▾</span></button>
+        <a class="dl-btn" href="https://yam-y-c.github.io/CYMusic/RoundHaze.mp3" download>Download ↓</a>
+        </div>
+        <div class="lyrics"><div class="lyrics-inner"><span class="en">Four walls, no sound</span>
+시간이 나를 두고 흘러가
+어제와 오늘이 날 잊었나
+
+<span class="en">Same ceiling, same me
+Was it ever enough?</span>
+반복되는 제자리걸음
+숨이 차게 뛰었는데 <span class="en">here I am
+Every step, I gave it all</span>
+
+<span class="en">Hope Run Away</span>
+나아가고 싶어 더
+<span class="en">Hope Go Far Away</span>
+더 멀리 더 높이
+<span class="en">But Nothing ever changes</span>
+
+<span class="en">Round and Round, I'm going nowhere</span>
+멈추지도 나아가지도 못해
+<span class="en">Running in circles,</span> 같은 풍경
+나아간다 믿었던 내가 우스워
+<span class="en">Same circle, same end
+Round and round and round again</span>
+
+세상은 내게 너무 멀어 따라가기 벅차
+어제는 정답, 오늘은 오답
+<span class="en">Was there ever a right way?</span>
+난 아직 거기 멈춰 선 채로 헤매
+<span class="en">They say</span> 노력은 배신 안 해, <span class="en">That's lie</span>
+달려도 달려도 <span class="en">Why am I still here</span>
+발밑만 닳아가 <span class="en">Ground stays the same yeah
+Same circle, same dead end</span>
+
+<span class="en">No more lies, no more hope
+Round and round and round again</span>
+믿는 게 더 아프니까
+<span class="en">Maybe someday, maybe somehow
+Round and round and round again</span>
+멈춰있을래 이곳에
+<span class="en">Was there ever a right way?</span>
+
+<span class="en">Round and Round, I'm going nowhere</span>
+멈추지도 나아가지도 못해
+<span class="en">No more lies, no more hope</span>
+나아간다 믿었던 내가 우스워
+<span class="en">Maybe someday, maybe somehow</span>
+그 한 마디를 못 버려서
+
+<span class="en">Round and Round, I'm going nowhere
+Round and round and round again</span>
+꿈꾸지 않으면 아프지 않으니까
+
+<span class="en">Hope Run Away</span>
+나아가고 싶어 더
+<span class="en">Hope Go Far Away</span>
+더 멀리 더 높이
+<span class="en">But Nothing ever changes</span>
+
+<span class="en">Round and Round, I'm going nowhere
+Round and round and round again
+Maybe someday, maybe somehow
+Round and round and round again
+Was there ever a right way?
+Round and round and round again</span></div></div>
+      </div>
+    </div>
+
+    <div class="track reveal">
+      <div class="cover-wrap"><img class="cover" src="https://yam-y-c.github.io/CYMusic/BeautifulMesscover.png" alt="Beautiful Mess"></div>
+      <div>
+        <div class="track-no">TRACK 03</div>
+        <h2 class="track-title">Beautiful Mess<span class="ko">부수고 다시 — 세상을 향해</span></h2>
+        <audio controls preload="none" src="https://yam-y-c.github.io/CYMusic/BeautifulMess.mp3"></audio>
+        <div class="btn-row">
+        <button class="lyric-toggle" onclick="toggleLyric(this)">가사 보기 <span class="arrow">▾</span></button>
+        <a class="dl-btn" href="https://yam-y-c.github.io/CYMusic/BeautifulMess.mp3" download>Download ↓</a>
+        </div>
+        <div class="lyrics"><div class="lyrics-inner"><span class="en">(Look at this beautiful mess)
+
+A masterpiece,</span> 그들이 말해
+자, <span class="en">Let's Clap</span> 저 위대한 예술에게 박수
+<span class="en">They call it art, Seriously?</span>
+
+<span class="en">I will show you</span>
+진짜가 뭔지 봐, <span class="en">this is real
+So ready to clap</span>
+
+<span class="en">Here's Mine</span>
+눈 똑바로 뜨고 봐둬
+<span class="en">Watch me
+Break it, Burn it, Mess it all</span>
+
+<span class="en">This is mine, all mine
+Rip it apart, watch it burn</span>
+너희 손으로 그린 날 찢어버려
+<span class="en">Beautiful mess, that's my art</span>
+망가짐이 곧 나야
+<span class="en">Rip it up, light it up</span>
+지금 이대로 빛날 테니
+
+자, <span class="en">Stop clap</span>
+<span class="en">What a masterpiece,</span> 껍데기네
+자, <span class="en">Let's clap</span> 예술을 만든 자들에게
+<span class="en">Empty canvas, empty praise</span>
+남는 건 <span class="en">Nothing</span>
+
+그 껍데기는 치워버려
+<span class="en">This is real, this is me
+Here comes my masterpiece</span>
+눈 똑바로 뜨고 봐둬
+<span class="en">Watch me burn it up</span>
+
+<span class="en">This is mine, all mine
+Rip it apart, watch it burn</span>
+너희 손으로 그린 날 찢어버려
+<span class="en">Beautiful mess, that's my art</span>
+망가짐이 곧 나야
+<span class="en">Rip it up, light it up</span>
+지금 이대로 빛날 테니
+
+<span class="en">I rise, I burn, I shine</span>
+자 <span class="en">Let's Clap</span>
+<span class="en">Louder, louder,</span> 더 크게
+<span class="en">Rip it, tear it, burn it all</span>
+
+<span class="en">This is mine, all mine</span>
+너희 손으로 그린 날 찢어버려
+<span class="en">Rip it apart, watch it burn
+Beautiful mess, that's my art</span>
+망가짐이 곧 나야
+<span class="en">Rip it up, light it up</span>
+지금 이대로 빛날 테니</div></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="page" id="p-story">
+  <div class="wrap">
+    <div class="page-head">
+      <div class="label">WHO IS</div>
+      <h1>Backstory</h1>
+      <p class="sub"><b>채여울</b> · 21 · 익명 작곡가</p>
+    </div>
+    <div class="story">
+      <p>15세 보컬 오디션 '싱어즈'에서 준우승하며 이름을 알리기 시작했다. 이후 넉넉하지 않은 집안 환경으로 가수의 꿈을 접고 평범한 삶을 이어가던 중, 17세에 오닉스 엔터테인먼트에서 생활비 지원 조건과 함께 캐스팅이 와 연습생으로 들어가게 된다.</p>
+      <p>18세, 데뷔 직전 낙하산에 밀려 데뷔조에서 빠지게 된다. 낙하산의 논란을 덮으려는 회사의 여론전에 휘말려 <b>오히려 본인이 낙하산이자 가해자로 둔갑당했다.</b> 처음엔 반박했으나 그럴수록 더 낙하산으로 왜곡당해 결국 입을 닫았다. 진실을 아는 동료 멤버들은 자기 데뷔를 잃을까 침묵했다. 억울한 일로 인한 악플과 사람들의 불신에 상처받은 그는 방에 틀어박혀 나오지 않게 되었다.</p>
+      <p>낙하산 데뷔 후 그 실력이 들통나며 <span class="accent">"채여울은 정말 낙하산이었나"</span>라는 의문이 뒤늦게 일었지만, 이미 침묵한 그가 해명하지 않아 누명은 기정사실로 굳었다. 결백을 되찾을 마지막 기회를 자신의 침묵으로 닫아버린 셈이다. 그럼에도 그는 멤버들조차 원망하지 않는다.</p>
+      <p>이후 3년간 원룸에 은둔. 비공개 유튜브 채널 <b>Demo_</b> 에 자작곡과 커버를 올리는 것이 유일한 숨구멍이 되었다. 부모님은 타지 거주로 왕래가 적다. 유일하게 곁에 남은 사람은 정해성. 그를 캐스팅했고 함께 회사에서 쫓겨난 사람으로, 현재 타사에 재직하며 시간이 될 때마다 그의 끼니를 챙기고 그가 작곡한 곡을 가수들에게 중개해 생계를 돕고 있다.</p>
+    </div>
+  </div>
+</div>
+
+<footer><div class="demo">Demo_ · 채여울</div></footer>
+
+<script>
+  function go(which){
+    document.getElementById('p-music').classList.toggle('show', which==='music');
+    document.getElementById('p-story').classList.toggle('show', which==='story');
+    document.getElementById('t-music').classList.toggle('active', which==='music');
+    document.getElementById('t-story').classList.toggle('active', which==='story');
+    window.scrollTo({top:0,behavior:'smooth'});
+    setTimeout(runReveal,80);
+  }
+  function toggleLyric(btn){
+    btn.classList.toggle('open');
+    const box=btn.closest('.btn-row').nextElementSibling;
+    if(box.style.maxHeight && box.style.maxHeight!=='0px'){box.style.maxHeight='0px';btn.firstChild.textContent='가사 보기 ';}
+    else{box.style.maxHeight=box.scrollHeight+'px';btn.firstChild.textContent='가사 닫기 ';}
+  }
+  const io=new IntersectionObserver((es)=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in')}})},{threshold:0.12});
+  function runReveal(){document.querySelectorAll('.page.show .reveal').forEach(el=>io.observe(el))}
+  runReveal();
+</script>
+
+</body>
+</html>
